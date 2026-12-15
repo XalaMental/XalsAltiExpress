@@ -90,6 +90,7 @@ for _, event in ipairs({
     "MAIL_SEND_SUCCESS",
     "MAIL_FAILED",
     "BAG_UPDATE",
+    "GET_ITEM_INFO_RECEIVED",
 }) do
     pcall(frame.RegisterEvent, frame, event)
 end
@@ -112,7 +113,8 @@ frame:SetScript("OnEvent", function(_, event)
         addonTable.Sender:OnSuccess()
     elseif event == "MAIL_FAILED" then
         addonTable.Sender:OnFailed()
-    elseif event == "BAG_UPDATE" then
+    elseif event == "BAG_UPDATE" or event == "GET_ITEM_INFO_RECEIVED" then
+        -- (an item's name and kind arriving late reads the bags again, so nothing is missed)
         -- Only matters while a mail window is up: ignore bag churn everywhere else.
         if addonTable.Host.atMailbox then addonTable.Panel:BagsChanged() else addonTable.Catalog.Dirty() end
     elseif event == "SKILL_LINES_CHANGED" or event == "PLAYER_LEVEL_UP" then

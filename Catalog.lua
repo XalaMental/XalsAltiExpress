@@ -46,6 +46,42 @@ for i, cat in ipairs(Catalog.CATEGORIES) do
     Catalog.BY_KEY[cat.key] = cat
 end
 
+-- Items only one class can use (item number): Auto mails them to your characters of that class.
+Catalog.CLASS_ITEMS = {
+    [215257] = { class = "MAGE", title = "Mage scrolls", reason = "Scroll of Comprehension: Mages only" },
+}
+
+-- ...and by a word in the item's name (so a differently numbered copy is still found).
+Catalog.CLASS_WORDS = {
+    { word = "comprehension", info = Catalog.CLASS_ITEMS[215257] },
+    -- the untranslated scrolls, "Scroll: WUBBA WUBBA": a Mage deciphers them with Comprehension
+    { prefix = "scroll: ", info = { class = "MAGE", title = "Mage scrolls", reason = "Untranslated scroll: Mages only" } },
+}
+function Catalog.ClassItem(g)
+    if Catalog.CLASS_ITEMS[g.itemID] then return Catalog.CLASS_ITEMS[g.itemID] end
+    local name = g.name and g.name:lower()
+    if name then
+        for _, w in ipairs(Catalog.CLASS_WORDS) do
+            if w.word and name:find(w.word, 1, true) then return w.info end
+            if w.prefix and name:sub(1, #w.prefix) == w.prefix then return w.info end
+        end
+    end
+    return nil
+end
+
+-- Bank mode: what you can keep in your bags. Everything else you can mail goes to the bank character.
+Catalog.BANK_KINDS = {}
+Catalog.BANK_BY_KEY = {}
+for _, cat in ipairs(Catalog.CATEGORIES) do
+    Catalog.BANK_KINDS[#Catalog.BANK_KINDS + 1] = { key = cat.key, name = cat.name, nr = cat.nr }
+end
+Catalog.BANK_KINDS[#Catalog.BANK_KINDS + 1] = { key = "recipes", name = "Recipes", nr = 7 }
+Catalog.BANK_KINDS[#Catalog.BANK_KINDS + 1] = { key = "other", name = "Everything else", nr = 8 }
+for _, kind in ipairs(Catalog.BANK_KINDS) do Catalog.BANK_BY_KEY[kind.key] = kind end
+function Catalog.BankKind(g)
+    return Catalog.BANK_BY_KEY[g.recipe and "recipes" or g.category or "other"]
+end
+
 -- Waylaid Crates: which item is which (item numbers, so the game's language does not matter) and
 -- the profession whose crafter gets it. Textiles and Fabrics take cloth or leather: the tailor,
 -- or the leatherworker when no tailor is picked.
@@ -153,7 +189,7 @@ local CLASS_QUEST = ItemClass.Questitem or 12
 local CLASS_CONTAINER = ItemClass.Container or 1
 function Catalog.Mailable(g)
     if g.bound or g.locked or Store.GetDB().never[g.itemID] then return false end
-    return g.crate ~= nil or (g.class ~= CLASS_QUEST and g.class ~= CLASS_CONTAINER)
+    return g.crate ~= nil or Catalog.ClassItem(g) ~= nil or (g.class ~= CLASS_QUEST and g.class ~= CLASS_CONTAINER)
 end
 
 -- /xae check: what AltiExpress made of the trade goods, gems, recipes and green gear in the bags.
@@ -161,7 +197,10 @@ function Catalog.Check(say)
     local unsorted, sorted, recipes = 0, 0, 0
     for _, g in ipairs(Catalog.ReadFresh()) do
         local isTrade = g.class == CLASS_TRADE or g.class == CLASS_GEM
-        if g.recipe then
+        if Catalog.ClassItem(g) then
+            say("  class item: " .. (g.name or "?") .. " -> " .. Catalog.ClassItem(g).title
+                .. (g.bound and " (soulbound)" or ""))
+        elseif g.recipe then
             recipes = recipes + 1
             say("  recipe: " .. (g.name or g.itemID) .. (g.bound and " (soulbound)" or ""))
         elseif g.category then

@@ -27,18 +27,18 @@ local Brand = addonTable.BrandStyle
 -- ── Update this block every release to match CHANGELOG.md ──────
 -- (no "version" field here on purpose - see note above)
 W.WHATS_NEW = {
-    date = "December 14, 2026",
-    intro = "Mail things to your other characters in one click, with a preview first. Recipes go to the crafter who still needs them, or to your bank character to sell.",
+    date = "December 15, 2026",
+    intro = "Bank mode sends everything you don't want to carry to your banker. Materials no longer wait for a crafter's skill, and the odd Scroll: ... scrolls go to your Mages.",
     sections = {
         { heading = "New", items = {
-            "A button on the edge of your mail window opens the next letter: who it goes to and exactly what is in it. One click sends one letter.",
-            "It attaches to whichever mail window you are using, the game's own or TradeSkillMaster's.",
-            "Auto puts everything for one character in one letter. When more than one of your characters can take something, you click who gets it.",
-            "Materials are only offered to crafters with the skill to use them.",
-            "Recipes go to a crafter who doesn't know them yet, or to your bank character to sell.",
-            "Right-click an item to leave it out of a letter. Shift + right-click to never send it.",
-            "Your alts are listed with level, professions and class color.",
-            "A minimap button and a settings window.",
+            "Bank mode: pick your bank character, tick what stays in your bags, and everything else you can mail goes to the bank, 12 items to a letter.",
+            "The untranslated Scroll: ... scrolls and the Scroll of Comprehension go to your Mage characters in Auto.",
+            "Single items: pick an item from a list of what is in your bags, with a search box.",
+        } },
+        { heading = "Fixed", items = {
+            "Materials go to your picked crafter whatever their skill level.",
+            "Items the game had not finished loading are no longer missed.",
+            "Text no longer overlaps in the panel.",
         } },
     },
 }

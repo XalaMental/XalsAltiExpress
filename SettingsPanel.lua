@@ -227,20 +227,48 @@ local function BuildRouting(parent)
     local p = store:Profile()
 
     local rules = NewCard(parent, "Single items")
-    CardDesc(rules, "Give one item its own place, whatever kind it is. Pick the item up from your bags and click the box below.", 10)
-    local drop = Look.Button(rules, "Click here with an item on your cursor", INNER, 38, nil, "plain")
-    local function Take()
-        local kind, id = GetCursorInfo()
-        if kind == "item" and type(id) == "number" then
-            p.rules[id] = p.rules[id] or "keep"
-            ClearCursor()
+    CardDesc(rules, "Give one item its own place, whatever kind it is. Type part of its name to narrow the list, "
+        .. "then pick it from the items in your bags.", 10)
+    local searchLabel = Look.Text(rules, "Search your bags", 13)
+    Place(rules, searchLabel, 10)
+    local search = Look.EditBox(rules, INNER, 28)
+    Place(rules, search, 5)
+    local pickItem = Look.Pick(rules, INNER)
+    pickItem:SetText("Pick an item from your bags")
+    Place(rules, pickItem, 8)
+    pickItem:SetScript("OnClick", function(self)
+        local text = (search:GetText() or ""):lower()
+        local byID, found = {}, {}
+        for _, g in ipairs(addonTable.Catalog.ReadFresh()) do
+            if g.name and addonTable.Catalog.Mailable(g) and not p.rules[g.itemID]
+                and (text == "" or g.name:lower():find(text, 1, true)) then
+                local e = byID[g.itemID]
+                if not e then
+                    e = { itemID = g.itemID, name = g.name, icon = g.icon, count = 0 }
+                    byID[g.itemID] = e
+                    found[#found + 1] = e
+                end
+                e.count = e.count + g.count
+            end
+        end
+        table.sort(found, function(a, b) return a.name < b.name end)
+        local options = {}
+        for _, e in ipairs(found) do
+            options[#options + 1] = {
+                value = e.itemID,
+                text = (e.icon and ("|T" .. e.icon .. ":16|t ") or "") .. e.name .. "  |cff999999x" .. e.count .. "|r",
+            }
+        end
+        if #options == 0 then
+            options[1] = { value = false, text = "No matching item in your bags", disabled = true }
+        end
+        PickList.Open(self, options, nil, function(id)
+            if not id then return end
+            p.rules[id] = "keep"
             Refresh()
             SettingsPanel:Reshow()
-        end
-    end
-    drop:SetScript("OnClick", Take)
-    drop:SetScript("OnReceiveDrag", Take)
-    Place(rules, drop, 10)
+        end)
+    end)
     local ids = {}
     for id in pairs(p.rules) do ids[#ids + 1] = id end
     table.sort(ids)
@@ -261,7 +289,7 @@ local function BuildRouting(parent)
     end
 
     local bank = NewCard(parent, "Bank character")
-    CardDesc(bank, "Recipes nobody needs go here, to sell on the auction house. Click to change.", 10)
+    CardDesc(bank, "Recipes nobody needs go here, to sell on the auction house. It is also who Bank mode mails everything to. Click to change.", 10)
     CardPick(bank, "Bank character",
         CharOptions({ value = false, text = "None" }),
         function() return db.bank or false end,
@@ -298,7 +326,8 @@ local function AskSpec(key, prof)
     local choices = {}
     for _, s in ipairs(list) do choices[#choices + 1] = { key = s.key, name = s.name } end
     choices[#choices + 1] = { key = "none", name = "Not yet" }
-    local y = 20 + (f.text:GetStringHeight() or 36) + 14
+    -- the game's height reading is a line short before the first draw, so leave room for three lines
+    local y = 20 + math.max(f.text:GetStringHeight() or 0, 54) + 14
     for i, choice in ipairs(choices) do
         local b = f.buttons[i]
         if not b then
@@ -373,7 +402,7 @@ local function BuildCrafters(parent)
         return
     end
     CardDesc(intro, "Pick who makes each profession; a profession can have more than one. In Auto mode, its letter at "
-        .. "the mailbox names the ones with the skill for it, and you click who gets it.", 10)
+        .. "the mailbox names them and you click who gets it.", 10)
     for _, prof in ipairs(professions) do
         local card = NewCard(parent, prof)
         local picked = store:Crafters(prof)
@@ -482,7 +511,7 @@ local function BuildGeneral(parent)
 end
 
 -- ── Data ─────────────────────────────────────────────────────────
-local SETTING_KEYS = { "whatsNew", "fullStacks", "recipeRouting", "tooltipLine", "mode" }
+local SETTING_KEYS = { "whatsNew", "fullStacks", "recipeRouting", "tooltipLine", "mode", "bankKeep" }
 
 local function BuildData(parent)
     local db = GetDB()

@@ -1,7 +1,10 @@
 -- Router.lua
 -- Xal's AltiExpress - works out the letters: what goes to whom.
 --
--- Two modes, picked at the top of the mailbox panel:
+-- Three modes, picked at the top of the mailbox panel:
+--
+--   Bank      Everything you can mail goes to the bank character, except the kinds you ticked to
+--             keep in your bags (to quest light, say). 12 items to a letter.
 --
 --   One character   Everything goes to the one character picked in the panel: the kinds that
 --             are ticked, plus any single item you right-clicked in your bags.
@@ -12,7 +15,7 @@
 --                  that crafter has not been scanned yet), else to the bank character. A recipe
 --                  the character you are playing still needs stays in your bags: learn it here.
 --               3. A material goes into the letter for the professions that use it. The letter
---                  lists the picked crafters who have the skill for it; you click one of them.
+--                  lists the picked crafters of those professions; you click one of them.
 --                  When you are playing a crafter who can use it, you can also keep it all.
 --             A Waylaid Crate goes the same way, by its kind (see Catalog.CRATE_KINDS).
 --
@@ -134,32 +137,27 @@ function Router.Plan(skip, extras)
         put(sig .. key, nr, title, { key }, false, g, reason, ignoreStacks)
     end
 
-    -- A material: every picked crafter of these professions who has the skill for it.
+    -- A material: every picked crafter of these professions. Their skill level does not matter:
+    -- they may be a short while from the skill the material needs.
     local function material(g, profs, nr, reason, ignoreStacks)
-        local to, seen, titles, keep, picked, tooLow = {}, {}, {}, false, false, false
+        local to, seen, titles, keep = {}, {}, {}, false
         for _, prof in ipairs(profs) do
             local used = false
             local crafters = Store:Crafters(prof)
             for _, key in ipairs(crafters) do
-                picked = true
-                if not Store:CanUse(db.chars[key], prof, g.itemID) then
-                    tooLow = true
-                elseif key ~= me and (seen[key] or reachable(key)) then
+                if key ~= me and (seen[key] or reachable(key)) then
                     used = true
                     if not seen[key] then seen[key] = true to[#to + 1] = key end
                 end
             end
             local own = false
             for _, key in ipairs(crafters) do if key == me then own = true end end
-            if (own or (#crafters > 0 and Store:HasProfession(mine, prof))) and Store:CanUse(mine, prof, g.itemID) then
+            if own or (#crafters > 0 and Store:HasProfession(mine, prof)) then
                 keep = true
             end
             if used then titles[#titles + 1] = prof end
         end
-        if #to == 0 then
-            if picked and tooLow and not keep then held("nobody has the skill for it yet") end
-            return
-        end
+        if #to == 0 then return end
         local title = table.concat(titles, " and ")
         local sig = title .. ":" .. table.concat(to, ",") .. (keep and "+keep" or "")
         put(sig, nr, title, to, keep, g, reason, ignoreStacks)
@@ -167,14 +165,34 @@ function Router.Plan(skip, extras)
 
     local auto = db.mode == "auto"
     local profile = Store:Profile()
-    local one = (not auto) and Store:Recipient() or nil
+    local bank = db.mode == "bank"
+    local one = (not auto and not bank) and Store:Recipient() or nil
 
     for _, g in ipairs(Catalog.Items()) do
+        local classInfo = auto and Catalog.ClassItem(g)
+        if classInfo and g.bound then
+            held((g.name or "A scroll") .. " is soulbound, the game will not mail it")
+        end
         if Catalog.Mailable(g) and not (skip and skip[Router.Key(g)]) then
             if auto then
                 local rule = profile and profile.rules[g.itemID]
                 if rule and rule ~= "keep" then
                     direct("rule:", 8, "Your item rules", rule, g, "your rule for this item", true)
+                elseif classInfo then
+                    -- a class-only item: every one of your characters of that class, you click who
+                    local to, keep = {}, false
+                    for _, e in ipairs(Store:List()) do
+                        if e.c.class == classInfo.class then
+                            if e.key == me then keep = true
+                            elseif reachable(e.key) then to[#to + 1] = e.key end
+                        end
+                    end
+                    if #to > 0 then
+                        put("class:" .. classInfo.class .. ":" .. table.concat(to, ","), 6, classInfo.title, to,
+                            keep, g, classInfo.reason, true)
+                    elseif not keep then
+                        held((g.name or "A scroll") .. ": no " .. classInfo.class:lower() .. " character to mail it to")
+                    end
                 elseif g.crate then
                     for _, prof in ipairs(g.crate.profs) do
                         if #Store:Crafters(prof) > 0 then
@@ -200,6 +218,12 @@ function Router.Plan(skip, extras)
                 elseif g.category then
                     material(g, Store.KIND_PROFESSIONS[g.category] or {}, Catalog.BY_KEY[g.category].nr,
                         Catalog.BY_KEY[g.category].name)
+                end
+            elseif bank then
+                -- Bank: whatever you did not choose to keep goes to the bank character
+                local kind = Catalog.BankKind(g)
+                if db.bank and not db.bankKeep[kind.key] then
+                    direct("bank:", kind.nr, "", db.bank, g, kind.name, true)
                 end
             elseif one then
                 if extras and extras[Router.Key(g)] then

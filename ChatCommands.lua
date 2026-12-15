@@ -14,7 +14,7 @@ local function PrintHelp()
     print(ACCENT .. "Xal's AltiExpress" .. RESET .. " commands:")
     print("  " .. WHITE .. "/xae" .. RESET .. " - open the settings window")
     print("  " .. WHITE .. "/xae panel" .. RESET .. " - show or hide the panel at the mailbox")
-    print("  " .. WHITE .. "/xae mode" .. RESET .. " - switch between One character and Auto")
+    print("  " .. WHITE .. "/xae mode" .. RESET .. " - switch between One character, Auto and Bank")
     print("  " .. WHITE .. "/xae profile [name]" .. RESET .. " - choose an Auto profile")
     print("  " .. WHITE .. "/xae remove [name]" .. RESET .. " - take a character off your list")
     print("  " .. WHITE .. "/xae log" .. RESET .. " - show the last letters")
@@ -48,9 +48,9 @@ SlashCmdList["XALSALTIEXPRESS"] = function(msg)
         Say("the panel at the mailbox is now " .. (addonTable.Panel:Toggle() and "shown." or "hidden."))
     elseif cmd == "mode" or cmd == "split" then
         local db = Store.GetDB()
-        db.mode = db.mode == "auto" and "one" or "auto"
+        db.mode = (db.mode == "one" and "auto") or (db.mode == "auto" and "bank") or "one"
         addonTable.Panel:Refresh()
-        Say("mode: " .. (db.mode == "auto" and "Auto" or "One character") .. ".")
+        Say("mode: " .. (db.mode == "auto" and "Auto" or db.mode == "bank" and "Bank" or "One character") .. ".")
     elseif cmd == "profile" then
         local db = Store.GetDB()
         if rest == "" then

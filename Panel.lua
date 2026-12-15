@@ -50,6 +50,48 @@ local function ClassName(c)
     return (c and c.class and names and names[c.class]) or ""
 end
 
+-- How tall a wrapped text really is. The game's own height reading comes back too small while the
+-- panel is hidden or just built, which is what stacked texts on top of each other. So the lines are
+-- counted here, word by word, on an invisible ruler with the same font, and a little early so the
+-- room is never too small.
+local ruler
+local function TextHeight(fs, text, width, spacing)
+    if not ruler then
+        ruler = UIParent:CreateFontString(nil, "BACKGROUND")
+        ruler:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -3000, 0)
+        ruler:SetWordWrap(false)
+        ruler:SetAlpha(0)
+    end
+    ruler:SetFont(fs:GetFont())
+    ruler:SetText("Ag")
+    local lineH = ruler:GetStringHeight()
+    local lines = 0
+    for para in ((text or "") .. "\n"):gmatch("(.-)\n") do
+        lines = lines + 1
+        local line = ""
+        for word in para:gmatch("%S+") do
+            local try = line == "" and word or (line .. " " .. word)
+            ruler:SetText(try)
+            if line ~= "" and ruler:GetStringWidth() > width - 6 then
+                lines = lines + 1
+                line = word
+            else
+                line = try
+            end
+        end
+    end
+    return lines * lineH + (lines - 1) * (spacing or 0) + 2
+end
+
+-- Sets a wrapped text and gives it exactly the height it needs; returns that height.
+local function FitText(fs, text, width, spacing)
+    fs:SetText(text)
+    fs:SetJustifyV("TOP")
+    local h = TextHeight(fs, text, width, spacing)
+    fs:SetHeight(h)
+    return h
+end
+
 local function MoneyText(copper)
     if GetCoinText then return GetCoinText(copper, " ") end
     return tostring(copper) .. "c"
@@ -147,7 +189,8 @@ local function BuildPanel()
         return b
     end
     f.modeOne = Radio("One character", PAD, function() Db().mode = "one"; index = 1; done = 0; Panel:Refresh() end)
-    f.modeAuto = Radio("Auto", PAD + 170, function() Db().mode = "auto"; index = 1; done = 0; Panel:Refresh() end)
+    f.modeAuto = Radio("Auto", PAD + 125, function() Db().mode = "auto"; index = 1; done = 0; Panel:Refresh() end)
+    f.modeBank = Radio("Bank", PAD + 205, function() Db().mode = "bank"; index = 1; done = 0; Panel:Refresh() end)
 
     -- One character: recipient, kinds, full stacks
     local one = CreateFrame("Frame", nil, f)
@@ -193,6 +236,40 @@ local function BuildPanel()
     local ft = Text(one, "Full stacks only", 12)
     ft:SetPoint("LEFT", one.full, "RIGHT", 8, 0)
     one.height = tickBottom + 6 + 22
+
+    -- Bank: the bank character, and the kinds that stay in your bags
+    local bank = CreateFrame("Frame", nil, f)
+    bank:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(top + 34))
+    bank:SetSize(W, 10)
+    f.bank = bank
+    local bl = Text(bank, "Bank character", 13, "head", "bold")
+    bl:SetPoint("TOPLEFT", bank, "TOPLEFT", PAD, 0)
+    bank.dd = Look.Pick(bank, INNER, function(self)
+        Look.PickList.Open(self, RecipientList(), Db().bank, function(key)
+            Db().bank = key
+            index = 1
+            Panel:Refresh()
+        end)
+    end)
+    bank.dd:SetPoint("TOPLEFT", bank, "TOPLEFT", PAD, -20)
+    local kl = Text(bank, "Keep in your bags", 13, "head", "bold")
+    kl:SetPoint("TOPLEFT", bank, "TOPLEFT", PAD, -60)
+    bank.ticks = {}
+    for i, kind in ipairs(Catalog.BANK_KINDS) do
+        local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
+        local cb = Look.Check(bank, function(self)
+            Db().bankKeep[kind.key] = self:GetChecked() and true or nil
+            index = 1
+            Panel:Refresh()
+        end)
+        cb:SetPoint("TOPLEFT", bank, "TOPLEFT", PAD + col * colW, -82 - row * TICK_ROW)
+        local t = Text(bank, kind.name, 12)
+        t:SetPoint("LEFT", cb, "RIGHT", 8, 0)
+        t:SetWidth(colW - 36)
+        t:SetWordWrap(false)
+        bank.ticks[kind.key] = cb
+    end
+    bank.height = 82 + math.ceil(#Catalog.BANK_KINDS / 2) * TICK_ROW + 6
 
     -- Auto: one profession per letter, with the crafters you can click
     local auto = CreateFrame("Frame", nil, f)
@@ -312,7 +389,7 @@ function Panel:RedrawSend()
     if not shown then
         text = "Nothing to send"
     else
-        text = "Send to " .. (shown.c and (Db().mode == "auto" and Store:FullName(shown.c) or shown.c.name) or "?")
+        text = "Send to " .. (shown.c and (Db().mode ~= "one" and Store:FullName(shown.c) or shown.c.name) or "?")
         if gold > 0 then text = text .. " + gold" end
     end
     panel.send:SetText(text)
@@ -323,7 +400,12 @@ local function Plan()
     letters, summary = Router.Plan(skip, extras)
     -- Gold alone is a letter too, to the picked character.
     if #letters == 0 and gold > 0 and Db().mode ~= "auto" then
-        local key = Store:Recipient()
+        local key
+        if Db().mode == "bank" then
+            key = Db().bank and Store:CanMail(Db().bank) and Db().bank or nil
+        else
+            key = Store:Recipient()
+        end
         if key then
             local c = Store:GetChar(key)
             letters[1] = { key = key, c = c, address = Store:MailAddress(c), items = {} }
@@ -342,6 +424,15 @@ local function DrawOne(f, db)
     one.full:SetChecked(db.fullStacks == true)
 end
 
+local function DrawBank(f, db)
+    local bank = f.bank
+    local key = db.bank
+    local c = key and Store:GetChar(key)
+    bank.dd:SetText(c and (Store:ColoredName(c) .. "  |cff999999" .. (c.level and ("Level " .. c.level .. " ") or "")
+        .. ClassName(c) .. "|r") or "Pick your bank character")
+    for k, cb in pairs(bank.ticks) do cb:SetChecked(db.bankKeep[k] == true) end
+end
+
 -- A name button for the letter showing, lit when it is the one picked.
 local function NameButton(auto, i)
     local b = auto.names[i]
@@ -357,9 +448,9 @@ end
 local function DrawAuto(f, db)
     local auto = f.auto
     local shown = letters[index]
-    auto.title:SetText(shown and shown.title or (done > 0 and "All done" or "Nothing to send"))
     auto.count:SetText(shown and ("Letter " .. (done + index) .. " of " .. (done + #letters)) or "")
-    local top = (auto.title:GetStringHeight() or 12) + 10
+    local top = FitText(auto.title, shown and shown.title or (done > 0 and "All done" or "Nothing to send"),
+        INNER - 90) + 10
     local x, row, used = 0, 0, 0
     for i, key in ipairs(shown and shown.to or {}) do
         local b = NameButton(auto, i)
@@ -383,13 +474,16 @@ function Panel:Redraw()
     local db = Db()
     Plan()
     local auto = db.mode == "auto"
-    f.modeOne:SetChecked(not auto)
+    local bank = db.mode == "bank"
+    f.modeOne:SetChecked(not auto and not bank)
     f.modeAuto:SetChecked(auto)
-    f.one:SetShown(not auto)
+    f.modeBank:SetChecked(bank)
+    f.one:SetShown(not auto and not bank)
     f.auto:SetShown(auto)
-    if auto then DrawAuto(f, db) else DrawOne(f, db) end
+    f.bank:SetShown(bank)
+    if auto then DrawAuto(f, db) elseif bank then DrawBank(f, db) else DrawOne(f, db) end
 
-    local y = f.top + 40 + (auto and f.auto.height or f.one.height) + 14
+    local y = f.top + 40 + (auto and f.auto.height or bank and f.bank.height or f.one.height) + 14
     local shown = letters[index]
 
     -- Next Letter
@@ -419,6 +513,10 @@ function Panel:Redraw()
         lines[#lines + 1] = total .. (total == 1 and " item" or " items") .. " in " .. #letters
             .. (#letters == 1 and " letter" or " letters") .. "  -  postage "
             .. MoneyText(math.max(1, shown and #shown.items or 0) * 30)
+    elseif bank and not (db.bank and Store:GetChar(db.bank)) then
+        lines[#lines + 1] = "Pick your bank character above, and everything you did not tick goes to them."
+    elseif bank then
+        lines[#lines + 1] = "Nothing to send to the bank."
     elseif not auto and not Store:Recipient() then
         lines[#lines + 1] = "No other character to mail yet. Log onto your alts once, then they appear here."
     else
@@ -437,8 +535,8 @@ function Panel:Redraw()
     local slotsH = 26 + 2 * SLOT + 8
     nl.info:ClearAllPoints()
     nl.info:SetPoint("TOPLEFT", nl, "TOPLEFT", PAD, -(slotsH + 8))
-    nl.info:SetText(table.concat(lines, "\n"))
-    nl:SetHeight(slotsH + 8 + (nl.info:GetStringHeight() or 12))
+    local infoH = FitText(nl.info, table.concat(lines, "\n"), INNER, 3)
+    nl:SetHeight(slotsH + 8 + infoH)
     y = y + nl:GetHeight() + 14
 
     -- Gold
@@ -450,8 +548,11 @@ function Panel:Redraw()
     local status = Sender.status or ""
     f.status:ClearAllPoints()
     f.status:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -y)
-    f.status:SetText(status)
-    if status ~= "" then y = y + (f.status:GetStringHeight() or 12) + 10 end
+    if status ~= "" then
+        y = y + FitText(f.status, status, INNER) + 10
+    else
+        f.status:SetText("")
+    end
     f.send:ClearAllPoints()
     f.send:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, -y)
     y = y + 32
@@ -505,7 +606,7 @@ function Panel:SyncTSM()
     local letter = letters[index]
     local address = letter and letter.address
     if not address and Db().mode ~= "auto" then
-        local key = Store:Recipient()
+        local key = Db().mode == "bank" and Db().bank or Store:Recipient()
         address = key and Store:MailAddress(Store:GetChar(key))
     end
     Host.SetTSMRecipient(address)
@@ -571,7 +672,7 @@ end
 -- is always the letter shown in the panel.
 local function OnBagUse(bag, slot)
     local db = Db()
-    if not (Host.atMailbox and open and panel and panel:IsShown() and db.mode ~= "auto") then return end
+    if not (Host.atMailbox and open and panel and panel:IsShown() and db.mode == "one") then return end
     if Sender:Busy() or not (SendMailFrame and SendMailFrame:IsShown()) then return end
     if not Store:Recipient() then return end
     for _, g in ipairs(Catalog.Items()) do

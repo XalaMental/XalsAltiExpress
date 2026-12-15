@@ -1,0 +1,36 @@
+## Interface: 16001
+## Title: Xal's AltiExpress
+## Version: @project-version@
+## Notes: Mail herbs, ore, cloth, recipes and gear to your other characters in one click per letter, with a preview first. Recipes go to the crafter who still needs them, or to your bank character to sell.
+## Author: XalaMental
+## X-License: All Rights Reserved
+## X-Curse-Project-ID: 1875960
+## SavedVariables: XalsAltiExpressDB
+## IconTexture: Interface\AddOns\XalsAltiExpress\Icon.png
+## OptionalDeps: TradeSkillMaster, XalsCraftingConsortium
+
+libs\LibStub\LibStub.lua
+libs\CallbackHandler\CallbackHandler-1.0.lua
+libs\LibDataBroker\LibDataBroker-1.1.lua
+libs\LibDBIcon\LibDBIcon-1.0.lua
+
+Bootstrap.lua
+XalsSkins.lua
+BrandStyle.lua
+Xals3D.lua
+XalsStyles.lua
+WhatsNew.lua
+Look.lua
+Store.lua
+MaterialSkill.lua
+Catalog.lua
+ForeverRecipeSources.lua
+Recipes.lua
+Router.lua
+Host.lua
+Sender.lua
+Panel.lua
+Engine.lua
+SettingsPanel.lua
+MinimapButton.lua
+ChatCommands.lua

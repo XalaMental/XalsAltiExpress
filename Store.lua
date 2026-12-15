@@ -89,7 +89,9 @@ function Store.GetDB()
     for _, k in ipairs(CATEGORY_KEYS) do
         if db.ticks[k] == nil then db.ticks[k] = false end
     end
-    if db.mode ~= "auto" then db.mode = "one" end
+    if db.mode ~= "auto" and db.mode ~= "bank" then db.mode = "one" end
+    db.scrollNote = nil              -- a test note from an earlier build
+    db.bankKeep = db.bankKeep or {}  -- Bank mode: kind -> true when it stays in your bags
     if not db.ticksReset then
         for _, k in ipairs(CATEGORY_KEYS) do db.ticks[k] = false end
         db.fullStacks = false

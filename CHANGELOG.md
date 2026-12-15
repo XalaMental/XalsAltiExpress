@@ -1,5 +1,22 @@
 # Xal's AltiExpress - Changelog
 
+## 1.1.0 - December 15, 2026
+
+---
+
+I was out questing with a bag full of crafting stuff I didn't need, and I wanted all of it gone to my banker in a few clicks, so there's now a Bank mode: tick what you want to keep and everything else goes. While I was in there I fixed a few things that bugged me. Materials used to wait until a crafter had the skill for them, but I can level that skill in an hour and I don't want to come back and change things, so they just go now. Those odd "Scroll: WUBBA WUBBA" scrolls now go to your Mages, and picking a single item is a list of what's in your bags instead of fiddling with your cursor. Thank you for being part of the Xal family.
+
+### 🆕 New
+- **Bank mode:** a third choice next to One character and Auto. Pick your bank character, tick what stays in your bags, and everything else you can mail goes to the bank, 12 items to a letter, with the same preview and one click per letter.
+- **Scrolls for Mages:** the untranslated "Scroll: ..." scrolls and the Scroll of Comprehension go to your Mage characters in Auto. If you have more than one Mage, you click which one.
+- **Single items:** pick an item from a list of what's in your bags, with a search box, instead of holding it on your cursor.
+- `/xae mode` now cycles through One character, Auto and Bank.
+
+### 🔧 Fixed
+- **Materials aren't held back:** a material goes to your picked crafter whatever their skill level, so silk cloth reaches a tailor who is a few points short.
+- **Late items:** items the game hadn't finished loading were missed; the bags are now read again when their names arrive.
+- **Overlapping text:** a long profession title, the lines under the items and the status line no longer sit on top of the buttons and the Gold row.
+
 ## 1.0.0 - December 14, 2026
 
 ---

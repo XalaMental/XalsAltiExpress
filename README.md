@@ -18,8 +18,12 @@ exactly what is in it. One click sends one letter.
   plan every letter. Everything that can only go to one character is put in one letter.
 - **You choose when it matters** - if more than one character can take something, you
   click who gets it. If the character you are playing can use it, you can keep it all.
-- **Skill checked** - materials are only offered to crafters with the skill to use them.
-- **Single items** - give any one item its own place, kept in a profile.
+- **Bank mode** - pick your bank character, tick what stays in your bags, and everything
+  else you can mail goes to the bank, 12 items to a letter, with the same preview.
+- **Scrolls for Mages** - the untranslated "Scroll: ..." scrolls and the Scroll of
+  Comprehension go to your Mage characters.
+- **Single items** - give any one item its own place, picked from a list of what is in your
+  bags, kept in a profile.
 - **Your alts** - listed with level, professions and class color; remove the ones you
   no longer use.
 - **A preview first** - see the recipient and every item before anything is sent.
@@ -45,7 +49,7 @@ exactly what is in it. One click sends one letter.
 |---|---|
 | `/xae` | Open the settings window |
 | `/xae panel` | Show or hide the panel at the mailbox |
-| `/xae mode` | Switch between One character and Auto |
+| `/xae mode` | Switch between One character, Auto and Bank |
 | `/xae profile [name]` | Choose an Auto profile |
 | `/xae remove [name]` | Take a character off your list |
 | `/xae log` | Show the last letters |

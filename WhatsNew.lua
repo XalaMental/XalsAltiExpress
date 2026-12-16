@@ -27,18 +27,14 @@ local Brand = addonTable.BrandStyle
 -- ── Update this block every release to match CHANGELOG.md ──────
 -- (no "version" field here on purpose - see note above)
 W.WHATS_NEW = {
-    date = "December 15, 2026",
-    intro = "Bank mode sends everything you don't want to carry to your banker. Materials no longer wait for a crafter's skill, and the odd Scroll: ... scrolls go to your Mages.",
+    date = "December 16, 2026",
+    intro = "Every character now has its own do-not-send list, and the mail panel opens again.",
     sections = {
         { heading = "New", items = {
-            "Bank mode: pick your bank character, tick what stays in your bags, and everything else you can mail goes to the bank, 12 items to a letter.",
-            "The untranslated Scroll: ... scrolls and the Scroll of Comprehension go to your Mage characters in Auto.",
-            "Single items: pick an item from a list of what is in your bags, with a search box.",
+            "Do not send: each character has its own list of items it never mails. Add them in the settings or with Shift + right-click at the mailbox.",
         } },
         { heading = "Fixed", items = {
-            "Materials go to your picked crafter whatever their skill level.",
-            "Items the game had not finished loading are no longer missed.",
-            "Text no longer overlaps in the panel.",
+            "The mail panel opens again.",
         } },
     },
 }

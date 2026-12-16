@@ -217,6 +217,98 @@ local function BuildHome(parent)
     intro:SetSpacing(3)
 end
 
+-- The mailable items in your bags as a drop-down list, narrowed by the search text.
+local function BagOptions(text, leaveOut)
+    text = (text or ""):lower()
+    local byID, found = {}, {}
+    for _, g in ipairs(addonTable.Catalog.ReadFresh()) do
+        if g.name and addonTable.Catalog.Mailable(g) and not leaveOut[g.itemID]
+            and (text == "" or g.name:lower():find(text, 1, true)) then
+            local e = byID[g.itemID]
+            if not e then
+                e = { itemID = g.itemID, name = g.name, icon = g.icon, count = 0 }
+                byID[g.itemID] = e
+                found[#found + 1] = e
+            end
+            e.count = e.count + g.count
+        end
+    end
+    table.sort(found, function(a, b) return a.name < b.name end)
+    local options = {}
+    for _, e in ipairs(found) do
+        options[#options + 1] = {
+            value = e.itemID,
+            text = (e.icon and ("|T" .. e.icon .. ":16|t ") or "") .. e.name .. "  |cff999999x" .. e.count .. "|r",
+        }
+    end
+    if #options == 0 then
+        options[1] = { value = false, text = "No matching item in your bags", disabled = true }
+    end
+    return options
+end
+
+-- ── Do not send ──────────────────────────────────────────────────
+local neverKey -- whose list the card is showing
+
+local function BuildNever(card)
+    local db = GetDB()
+    local store = addonTable.Store
+    if not (neverKey and db.chars[neverKey]) then neverKey = store:CurrentKey() end
+    local list = store:NeverList(neverKey)
+
+    CardDesc(card, "What a character never mails, in any mode. Each character has its own list. "
+        .. "At the mailbox, Shift + right-click an item in the letter does the same.", 10)
+    CardPick(card, "Character",
+        function()
+            local chars = {}
+            for key, c in pairs(db.chars) do chars[#chars + 1] = { value = key, text = store:ColoredName(c), name = c.name } end
+            table.sort(chars, function(a, b) return (a.name or "") < (b.name or "") end)
+            return chars
+        end,
+        function() return neverKey end,
+        function(key) neverKey = key; SettingsPanel:Reshow() end)
+
+    local searchLabel = Look.Text(card, "Search your bags", 13)
+    Place(card, searchLabel, 10)
+    local search = Look.EditBox(card, INNER, 28)
+    Place(card, search, 5)
+    local add = Look.Pick(card, INNER)
+    add:SetText("Add an item from your bags")
+    Place(card, add, 8)
+    add:SetScript("OnClick", function(self)
+        PickList.Open(self, BagOptions(search:GetText(), list), nil, function(id)
+            if not id then return end
+            list[id] = true
+            Refresh()
+            SettingsPanel:Reshow()
+        end)
+    end)
+
+    local function Name(id)
+        return (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)) or ("item " .. id)
+    end
+    -- one line per item, with the button that lets it be mailed again
+    local function Rows(from, note)
+        local ids = {}
+        for id in pairs(from) do ids[#ids + 1] = id end
+        table.sort(ids)
+        for _, id in ipairs(ids) do
+            local label = Look.Text(card, Name(id) .. note, 13)
+            label:SetWidth(INNER - 100)
+            Place(card, label, 14)
+            local remove = Look.Button(card, "Remove", 80, 22, function()
+                from[id] = nil
+                Refresh()
+                SettingsPanel:Reshow()
+            end)
+            remove:SetPoint("RIGHT", label, "LEFT", INNER, 0)
+        end
+    end
+    Rows(list, "")
+    Rows(db.never, "  |cff999999(every character)|r")
+    if not next(list) and not next(db.never) then CardDesc(card, "Nothing on this list.", 10) end
+end
+
 -- ── Auto ─────────────────────────────────────────────────────────
 -- Auto mode plans every letter from the active profile: item rules first, then recipes, then
 -- each kind going to the crafter set for it.
@@ -287,6 +379,8 @@ local function BuildRouting(parent)
                 else p.rules[id] = v; Refresh() end
             end)
     end
+
+    BuildNever(NewCard(parent, "Do not send"))
 
     local bank = NewCard(parent, "Bank character")
     CardDesc(bank, "Recipes nobody needs go here, to sell on the auction house. It is also who Bank mode mails everything to. Click to change.", 10)
@@ -582,7 +676,7 @@ end
 -- words: what the search box can find on that page
 local SECTIONS = {
     { name = "Home",     build = BuildHome,     words = "home" },
-    { name = "Crafters", build = BuildCrafters, words = "crafters profession specialization your characters single items rules bank character full stacks recipes" },
+    { name = "Crafters", build = BuildCrafters, words = "crafters profession specialization your characters single items rules do not never send bank character full stacks recipes" },
     { name = "Letters",  build = BuildLetters,  words = "last letters history sent" },
     { name = "General",  build = BuildGeneral,  words = "general what's new update tooltips item kind" },
     { name = "Minimap",  build = BuildMinimap,  words = "minimap button" },

@@ -1,5 +1,17 @@
 # Xal's AltiExpress - Changelog
 
+## 1.2.0 - December 16, 2026
+
+I was on my hunter and realized I never want my arrows going in the mail, but I still want to be able to send them from someone else. So now every character has its own do-not-send list. This one also fixes the mail panel not opening after 1.1.0. Sorry about that one. Thank you for being part of the Xal family.
+
+### 🆕 New
+
+- **Do not send, per character:** each character has its own list of items it never mails. Add them in the settings or with Shift + right-click at the mailbox.
+
+### 🔧 Fixed
+
+- The mail panel opens again.
+
 ## 1.1.0 - December 15, 2026
 
 ---

@@ -28,7 +28,8 @@ exactly what is in it. One click sends one letter.
   no longer use.
 - **A preview first** - see the recipient and every item before anything is sent.
   Right-click an item to leave it out of that letter, or shift + right-click to
-  never send it.
+  never send it from that character.
+- **Do not send** - each character has its own list of items it never mails.
 - **Gold** - add gold to a letter for one of your own characters. It asks first.
 - **Where things go** - herbs, ore and stone (gems go with them), cloth, leather,
   enchanting (green gear goes with it) and cooking. Part stacks can stay behind.

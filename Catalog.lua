@@ -188,7 +188,7 @@ end
 local CLASS_QUEST = ItemClass.Questitem or 12
 local CLASS_CONTAINER = ItemClass.Container or 1
 function Catalog.Mailable(g)
-    if g.bound or g.locked or Store.GetDB().never[g.itemID] then return false end
+    if g.bound or g.locked or Store:IsNever(g.itemID) then return false end
     return g.crate ~= nil or Catalog.ClassItem(g) ~= nil or (g.class ~= CLASS_QUEST and g.class ~= CLASS_CONTAINER)
 end
 

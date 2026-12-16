@@ -72,7 +72,8 @@ function Store.GetDB()
         if type(who) == "string" then db.crafters[prof] = { who } end -- one pick from an earlier build
     end
     db.specs = db.specs or {}       -- "key|professionName" -> spec key, or "none"
-    db.never = db.never or {}
+    db.never = db.never or {}       -- itemID -> true: not mailed by any character
+    db.neverChar = db.neverChar or {} -- character key -> { itemID -> true }: not mailed by that one
     db.history = db.history or {}
     -- Auto mode: named profiles of where each kind goes. An older single set of routes becomes
     -- the first profile.
@@ -390,6 +391,19 @@ function Store:List()
         return (a.c.name or "") < (b.c.name or "")
     end)
     return list
+end
+
+-- The "do not send" list of one character (the one being played when none is named).
+function Store:NeverList(key)
+    local db = Store.GetDB()
+    key = key or Store:CurrentKey()
+    if not key then return {} end
+    db.neverChar[key] = db.neverChar[key] or {}
+    return db.neverChar[key]
+end
+
+function Store:IsNever(itemID)
+    return Store.GetDB().never[itemID] or Store:NeverList()[itemID] or false
 end
 
 function Store:Forget(key)

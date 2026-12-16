@@ -57,12 +57,17 @@ end
 local ruler
 local function TextHeight(fs, text, width, spacing)
     if not ruler then
-        ruler = UIParent:CreateFontString(nil, "BACKGROUND")
+        ruler = UIParent:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
         ruler:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -3000, 0)
         ruler:SetWordWrap(false)
         ruler:SetAlpha(0)
     end
-    ruler:SetFont(fs:GetFont())
+    -- The game doesn't always hand back a font it will accept again; the addon's own body font
+    -- stands in then, so measuring can never stop the panel from opening.
+    local file, size, flags = fs:GetFont()
+    if not (type(file) == "string" and pcall(ruler.SetFont, ruler, file, size, flags or "")) then
+        ruler:SetFont(Brand.BODY_FONT_PATH, size or 12, "")
+    end
     ruler:SetText("Ag")
     local lineH = ruler:GetStringHeight()
     local lines = 0
@@ -315,7 +320,7 @@ local function BuildPanel()
         s:SetScript("OnClick", function(self)
             if not self.g or Sender:Busy() then return end
             if IsShiftKeyDown() then
-                Db().never[self.g.itemID] = true
+                Store:NeverList()[self.g.itemID] = true
             else
                 skip[Router.Key(self.g)] = true
             end
@@ -329,7 +334,7 @@ local function BuildPanel()
             GameTooltip:AddLine(" ")
             if self.g.reason then GameTooltip:AddLine(self.g.reason, 1, 0.82, 0, true) end
             GameTooltip:AddLine("Right-click: leave it out this time.", 0.7, 0.7, 0.7, true)
-            GameTooltip:AddLine("Shift + right-click: never send it.", 0.7, 0.7, 0.7, true)
+            GameTooltip:AddLine("Shift + right-click: never send it from this character.", 0.7, 0.7, 0.7, true)
             GameTooltip:Show()
         end)
         s:SetScript("OnLeave", function() GameTooltip:Hide() end)

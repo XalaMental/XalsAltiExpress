@@ -62,12 +62,11 @@ local function TextHeight(fs, text, width, spacing)
         ruler:SetWordWrap(false)
         ruler:SetAlpha(0)
     end
-    -- The game doesn't always hand back a font it will accept again; the addon's own body font
-    -- stands in then, so measuring can never stop the panel from opening.
-    local file, size, flags = fs:GetFont()
-    if not (type(file) == "string" and pcall(ruler.SetFont, ruler, file, size, flags or "")) then
-        ruler:SetFont(Brand.BODY_FONT_PATH, size or 12, "")
-    end
+    -- The ruler wears the font the text was made with (Look.Text noted it); the game's own reading
+    -- of a font can come back as nonsense, so it is never asked.
+    local size = tonumber(fs.fontSize)
+    if not size or size < 1 then size = 12 end
+    ruler:SetFont(fs.fontPath or Brand.BODY_FONT_PATH, size, "")
     ruler:SetText("Ag")
     local lineH = ruler:GetStringHeight()
     local lines = 0

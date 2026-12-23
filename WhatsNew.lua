@@ -27,14 +27,11 @@ local Brand = addonTable.BrandStyle
 -- ── Update this block every release to match CHANGELOG.md ──────
 -- (no "version" field here on purpose - see note above)
 W.WHATS_NEW = {
-    date = "December 16, 2026",
-    intro = "Every character now has its own do-not-send list, and the mail panel opens again.",
+    date = "December 23, 2026",
+    intro = "A fix for the mail panel.",
     sections = {
-        { heading = "New", items = {
-            "Do not send: each character has its own list of items it never mails. Add them in the settings or with Shift + right-click at the mailbox.",
-        } },
         { heading = "Fixed", items = {
-            "The mail panel opens again.",
+            "Fixed a font error that could keep the mail panel from opening.",
         } },
     },
 }

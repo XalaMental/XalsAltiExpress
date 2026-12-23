@@ -1,5 +1,13 @@
 # Xal's AltiExpress - Changelog
 
+## 1.2.1 - December 23, 2026
+
+The mail panel was still crashing on me after 1.2.0, so this one is all about that. It was tripping over its own text while working out how much room to give it, and that part now uses the font the text was made with. Thank you for being part of the Xal family.
+
+### 🔧 Fixed
+
+- Fixed a font error that could keep the mail panel from opening.
+
 ## 1.2.0 - December 16, 2026
 
 I was on my hunter and realized I never want my arrows going in the mail, but I still want to be able to send them from someone else. So now every character has its own do-not-send list. This one also fixes the mail panel not opening after 1.1.0. Sorry about that one. Thank you for being part of the Xal family.

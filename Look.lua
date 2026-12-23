@@ -34,6 +34,8 @@ function Look.Text(parent, str, size, color, font)
     local r, g, b = RGB(color or "text")
     local fs = Brand.FS(parent, str or "", Brand[FONTS[font or "body"]], size or 13, "", r, g, b)
     fs:SetJustifyH("LEFT")
+    -- remembered here because the game's own reading of a text's font can come back as nonsense
+    fs.fontPath, fs.fontSize = Brand[FONTS[font or "body"]], size or 13
     return fs
 end
 

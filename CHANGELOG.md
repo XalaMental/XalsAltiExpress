@@ -1,5 +1,17 @@
 # Xal's AltiExpress - Changelog
 
+## 1.2.2 - December 25, 2026
+
+A little one for you today: AltiExpress now gives you a heads-up when mail on one of your characters is about to run out, so nothing quietly disappears on you. I also tidied something up on the Retail side. Thank you for being part of the Xal family.
+
+### 🆕 New
+
+- **Mail running out warning:** after you log in, chat tells you which characters have mail about to run out. Choose 1, 3 or 7 days in the settings, or turn it off.
+
+### 🔧 Fixed
+
+- On Retail, items that only share a name with Forever's scrolls are no longer sent to your Mages.
+
 ## 1.2.1 - December 23, 2026
 
 The mail panel was still crashing on me after 1.2.0, so this one is all about that. It was tripping over its own text while working out how much room to give it, and that part now uses the font the text was made with. Thank you for being part of the Xal family.

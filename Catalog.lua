@@ -57,9 +57,13 @@ Catalog.CLASS_WORDS = {
     -- the untranslated scrolls, "Scroll: WUBBA WUBBA": a Mage deciphers them with Comprehension
     { prefix = "scroll: ", info = { class = "MAGE", title = "Mage scrolls", reason = "Untranslated scroll: Mages only" } },
 }
+-- The name rules are for WoW: Forever's scrolls only: elsewhere other items share those words.
+local build = select(4, GetBuildInfo())
+local IS_FOREVER = type(build) == "number" and build >= 16000 and build < 20000
+
 function Catalog.ClassItem(g)
     if Catalog.CLASS_ITEMS[g.itemID] then return Catalog.CLASS_ITEMS[g.itemID] end
-    local name = g.name and g.name:lower()
+    local name = IS_FOREVER and g.name and g.name:lower()
     if name then
         for _, w in ipairs(Catalog.CLASS_WORDS) do
             if w.word and name:find(w.word, 1, true) then return w.info end

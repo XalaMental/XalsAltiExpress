@@ -67,6 +67,8 @@ function Engine:Init()
     if addonTable.Store.GetDB().whatsNew ~= false then
         Step("What's New", addonTable.WhatsNew.CheckAndShow, addonTable.WhatsNew)
     end
+    -- a little after login, so the lines aren't lost among everything else the game prints
+    C_Timer.After(8, function() Step("mail warning", addonTable.Expiry.Warn, addonTable.Expiry) end)
     ready = true
 end
 
@@ -87,6 +89,7 @@ for _, event in ipairs({
     "NEW_RECIPE_LEARNED",
     "MAIL_SHOW",
     "MAIL_CLOSED",
+    "MAIL_INBOX_UPDATE",
     "MAIL_SEND_SUCCESS",
     "MAIL_FAILED",
     "BAG_UPDATE",
@@ -109,6 +112,8 @@ frame:SetScript("OnEvent", function(_, event)
         addonTable.Sender:OnMailClosed()
         addonTable.Panel:OnMailClosed()
         addonTable.Host:OnMailClosed()
+    elseif event == "MAIL_INBOX_UPDATE" then
+        if addonTable.Host.atMailbox then Step("reading the inbox", addonTable.Expiry.ReadInbox, addonTable.Expiry) end
     elseif event == "MAIL_SEND_SUCCESS" then
         addonTable.Sender:OnSuccess()
     elseif event == "MAIL_FAILED" then

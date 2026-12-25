@@ -23,7 +23,7 @@ read_globals = {
     "GetNormalizedRealmName", "GetRealmName", "GetProfessions", "GetProfessionInfo",
     "Constants", "RAID_CLASS_COLORS", "issecretvalue", "time", "date", "GetTime",
     "MailFrame", "OpenMailFrame", "EnumerateFrames", "TSM_API", "GetScreenWidth",
-    "GetSendMailItem", "ClickSendMailItemButton", "ClearSendMail", "SendMail",
+    "GetInboxNumItems", "GetInboxHeaderInfo", "GetSendMailItem", "ClickSendMailItemButton", "ClearSendMail", "SendMail",
     "GetSendMailMoney", "GetSendMailCOD", "GetMoney", "CursorHasItem", "ClearCursor",
     "InCombatLockdown", "ATTACHMENTS_MAX_SEND", "NUM_BAG_SLOTS", "NUM_TOTAL_EQUIPPED_BAG_SLOTS",
     "C_Mail", "C_Container", "C_Item", "C_TradeSkillUI", "C_TooltipInfo", "Enum",

@@ -11,6 +11,7 @@ addonTable.Recipes = {}
 addonTable.Router = {}
 addonTable.Host = {}
 addonTable.Sender = {}
+addonTable.Expiry = {}
 addonTable.Panel = {}
 addonTable.Engine = {}
 addonTable.SettingsPanel = {}

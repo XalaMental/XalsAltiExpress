@@ -30,6 +30,8 @@ exactly what is in it. One click sends one letter.
   Right-click an item to leave it out of that letter, or shift + right-click to
   never send it from that character.
 - **Do not send** - each character has its own list of items it never mails.
+- **Mail running out** - after you log in, chat tells you which characters have mail about to
+  run out. It knows about a character's mail once you have opened their mailbox.
 - **Gold** - add gold to a letter for one of your own characters. It asks first.
 - **Where things go** - herbs, ore and stone (gems go with them), cloth, leather,
   enchanting (green gear goes with it) and cooking. Part stacks can stay behind.

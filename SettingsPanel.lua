@@ -602,10 +602,22 @@ local function BuildGeneral(parent)
         "Adds a line to an item's tooltip saying which kind it is, for example Herbs or Recipe.",
         function() return db.tooltipLine ~= false end,
         function(on) db.tooltipLine = on end)
+    local exp = NewCard(parent, "Mail running out")
+    CardToggle(exp, "Warn me about mail running out",
+        "A line in chat when you log in, naming any character with items or money in the mail that is about "
+        .. "to run out. A character is noted each time you open the mailbox on it.",
+        function() return db.expiryWarn ~= false end,
+        function(on) db.expiryWarn = on end)
+    CardPick(exp, "Warn when this much time is left",
+        function()
+            return { { value = 1, text = "1 day" }, { value = 3, text = "3 days" }, { value = 7, text = "7 days" } }
+        end,
+        function() return db.expiryDays or 3 end,
+        function(v) db.expiryDays = v end)
 end
 
 -- ── Data ─────────────────────────────────────────────────────────
-local SETTING_KEYS = { "whatsNew", "fullStacks", "recipeRouting", "tooltipLine", "mode", "bankKeep" }
+local SETTING_KEYS = { "whatsNew", "fullStacks", "recipeRouting", "tooltipLine", "mode", "bankKeep", "expiryWarn", "expiryDays" }
 
 local function BuildData(parent)
     local db = GetDB()
@@ -678,7 +690,7 @@ local SECTIONS = {
     { name = "Home",     build = BuildHome,     words = "home" },
     { name = "Crafters", build = BuildCrafters, words = "crafters profession specialization your characters single items rules do not never send bank character full stacks recipes" },
     { name = "Letters",  build = BuildLetters,  words = "last letters history sent" },
-    { name = "General",  build = BuildGeneral,  words = "general what's new update tooltips item kind" },
+    { name = "General",  build = BuildGeneral,  words = "general what's new update tooltips item kind mail expire running out warning" },
     { name = "Minimap",  build = BuildMinimap,  words = "minimap button" },
     { name = "Data",     build = BuildData,     words = "data profile your alts remove delete forget reset settings" },
 }

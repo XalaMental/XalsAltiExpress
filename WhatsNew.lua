@@ -27,11 +27,14 @@ local Brand = addonTable.BrandStyle
 -- ── Update this block every release to match CHANGELOG.md ──────
 -- (no "version" field here on purpose - see note above)
 W.WHATS_NEW = {
-    date = "December 23, 2026",
-    intro = "A fix for the mail panel.",
+    date = "December 25, 2026",
+    intro = "A heads-up before mail runs out.",
     sections = {
+        { heading = "New", items = {
+            "After you log in, chat warns you about characters with mail about to run out. Set it in the settings.",
+        } },
         { heading = "Fixed", items = {
-            "Fixed a font error that could keep the mail panel from opening.",
+            "On Retail, items that only share a name with Forever's scrolls are no longer sent to your Mages.",
         } },
     },
 }

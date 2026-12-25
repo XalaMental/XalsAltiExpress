@@ -30,6 +30,7 @@ Router.lua
 Host.lua
 Sender.lua
 Panel.lua
+Expiry.lua
 Engine.lua
 SettingsPanel.lua
 MinimapButton.lua

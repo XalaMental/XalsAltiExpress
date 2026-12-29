@@ -1,5 +1,13 @@
 # Xal's AltiExpress - Changelog
 
+## 1.2.4 - December 29, 2026
+
+Got a nice piece of armor in your bags that one of your alts could use? AltiExpress now spots it and offers to send it to them. Thank you for being part of the Xal family.
+
+### 🆕 New
+
+- **Gear upgrades:** in Auto, armor that beats what one of your characters is wearing is offered to them. Log onto each character once so their gear is noted. Armor and cloaks only, and you can turn it off in the settings.
+
 ## 1.2.2 - December 25, 2026
 
 A little one for you today: AltiExpress now gives you a heads-up when mail on one of your characters is about to run out, so nothing quietly disappears on you. I also tidied something up on the Retail side. Thank you for being part of the Xal family.

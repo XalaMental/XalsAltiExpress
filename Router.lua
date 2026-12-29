@@ -163,6 +163,33 @@ function Router.Plan(skip, extras)
         put(sig, nr, title, to, keep, g, reason, ignoreStacks)
     end
 
+    -- Better armor for one of your characters: they are offered first (biggest gain first), and
+    -- green gear still lists the enchanters, so you can click one of them instead.
+    local function upgrade(g)
+        if not db.gearUpgrade then return false end
+        local to, keep, first = {}, false, nil
+        for _, u in ipairs(addonTable.Gear.UpgradesFor(g)) do
+            if u.key == me then
+                keep = true
+            elseif Store:CanMail(u.key) then
+                to[#to + 1] = u.key
+                first = first or u
+            end
+        end
+        if not first then return false end
+        if g.category == "enchanting" then
+            local seen = {}
+            for _, key in ipairs(to) do seen[key] = true end
+            for _, key in ipairs(Store:Crafters("Enchanting")) do
+                if key == me then keep = true
+                elseif not seen[key] and reachable(key) then to[#to + 1] = key end
+            end
+        end
+        put("gear:" .. table.concat(to, ",") .. (keep and "+keep" or ""), 6, "Gear upgrades", to, keep, g,
+            "upgrade for " .. nameOf(first.key) .. " (+" .. first.gain .. " item levels)", true)
+        return true
+    end
+
     local auto = db.mode == "auto"
     local profile = Store:Profile()
     local bank = db.mode == "bank"
@@ -215,6 +242,8 @@ function Router.Plan(skip, extras)
                         end
                         -- "learn" and "unknown" stay in the bags
                     end
+                elseif upgrade(g) then -- luacheck: ignore 542
+                    -- handled: it is in the gear upgrade letter
                 elseif g.category then
                     material(g, Store.KIND_PROFESSIONS[g.category] or {}, Catalog.BY_KEY[g.category].nr,
                         Catalog.BY_KEY[g.category].name)

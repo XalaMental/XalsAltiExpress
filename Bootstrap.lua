@@ -8,6 +8,7 @@ addonTable.WhatsNew = {}
 addonTable.Store = {}
 addonTable.Catalog = {}
 addonTable.Recipes = {}
+addonTable.Gear = {}
 addonTable.Router = {}
 addonTable.Host = {}
 addonTable.Sender = {}

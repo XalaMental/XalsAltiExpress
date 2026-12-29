@@ -400,6 +400,11 @@ local function BuildRouting(parent)
         .. "If everyone with the profession knows it, it goes to your bank character.",
         function() return db.recipeRouting ~= false end,
         function(on) db.recipeRouting = on; Refresh() end)
+    CardToggle(opts, "Offer better gear to your characters",
+        "In Auto, armor in your bags that beats what one of your characters is wearing is offered to them. "
+        .. "Their gear is noted when you log onto them. Armor and cloaks only.",
+        function() return db.gearUpgrade ~= false end,
+        function(on) db.gearUpgrade = on; Refresh() end)
 end
 
 -- ── "Does this crafter have a specialization yet?" ───────────────
@@ -617,7 +622,7 @@ local function BuildGeneral(parent)
 end
 
 -- ── Data ─────────────────────────────────────────────────────────
-local SETTING_KEYS = { "whatsNew", "fullStacks", "recipeRouting", "tooltipLine", "mode", "bankKeep", "expiryWarn", "expiryDays" }
+local SETTING_KEYS = { "whatsNew", "fullStacks", "recipeRouting", "tooltipLine", "mode", "bankKeep", "expiryWarn", "expiryDays", "gearUpgrade" }
 
 local function BuildData(parent)
     local db = GetDB()

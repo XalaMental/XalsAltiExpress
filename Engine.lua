@@ -82,6 +82,7 @@ frame:RegisterEvent("PLAYER_LOGIN")
 for _, event in ipairs({
     "SKILL_LINES_CHANGED",
     "PLAYER_LEVEL_UP",
+    "PLAYER_EQUIPMENT_CHANGED",
     "PLAYER_LOGOUT",
     "TRADE_SKILL_SHOW",
     "TRADE_SKILL_LIST_UPDATE",
@@ -122,7 +123,7 @@ frame:SetScript("OnEvent", function(_, event)
         -- (an item's name and kind arriving late reads the bags again, so nothing is missed)
         -- Only matters while a mail window is up: ignore bag churn everywhere else.
         if addonTable.Host.atMailbox then addonTable.Panel:BagsChanged() else addonTable.Catalog.Dirty() end
-    elseif event == "SKILL_LINES_CHANGED" or event == "PLAYER_LEVEL_UP" then
+    elseif event == "SKILL_LINES_CHANGED" or event == "PLAYER_LEVEL_UP" or event == "PLAYER_EQUIPMENT_CHANGED" then
         ScheduleRecord()
     else
         -- Profession window events: read what this character knows.

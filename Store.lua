@@ -100,6 +100,7 @@ function Store.GetDB()
     end
     if db.fullStacks == nil then db.fullStacks = false end
     if db.recipeRouting == nil then db.recipeRouting = true end
+    if db.gearUpgrade == nil then db.gearUpgrade = true end
     if db.mailButton == nil then db.mailButton = true end
     if db.tooltipLine == nil then db.tooltipLine = true end
     return db
@@ -322,6 +323,9 @@ function Store:Record()
         end
         c.specs = specs
     end
+    -- worn armor, for offering upgrades from your other characters
+    local read, worn = pcall(addonTable.Gear.ReadWorn)
+    if read and worn then c.gear = worn end
     DropOldEntries(db, key, c)
     return key
 end

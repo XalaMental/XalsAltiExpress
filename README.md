@@ -30,6 +30,8 @@ exactly what is in it. One click sends one letter.
   Right-click an item to leave it out of that letter, or shift + right-click to
   never send it from that character.
 - **Do not send** - each character has its own list of items it never mails.
+- **Gear upgrades** - in Auto, armor that beats what one of your characters is wearing is
+  offered to them. Their gear is noted when you log onto them. Armor and cloaks only.
 - **Mail running out** - after you log in, chat tells you which characters have mail about to
   run out. It knows about a character's mail once you have opened their mailbox.
 - **Gold** - add gold to a letter for one of your own characters. It asks first.

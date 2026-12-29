@@ -114,12 +114,12 @@ function Catalog.Data(itemID)
     if d then return d end
     d = {}
     if GetInstant then
-        local _, _, _, _, icon, class, subclass = GetInstant(itemID)
-        d.icon, d.class, d.subclass = icon, class, subclass
+        local _, _, _, equipLoc, icon, class, subclass = GetInstant(itemID)
+        d.equipLoc, d.icon, d.class, d.subclass = equipLoc, icon, class, subclass
     end
     if GetFull then
-        local name, _, quality, _, _, _, _, stack, _, icon, _, class, subclass = GetFull(itemID)
-        d.name, d.quality, d.stack = name, quality, stack
+        local name, _, quality, _, minLevel, _, _, stack, _, icon, _, class, subclass = GetFull(itemID)
+        d.name, d.quality, d.stack, d.minLevel = name, quality, stack, minLevel
         d.icon = d.icon or icon
         d.class = d.class or class
         d.subclass = d.subclass or subclass
@@ -171,6 +171,7 @@ local function ReadBags()
                     count = info.stackCount or 1, bound = info.isBound, locked = info.isLocked,
                     name = d.name, icon = info.iconFileID or d.icon, quality = info.quality or d.quality,
                     stack = d.stack, class = d.class, subclass = d.subclass,
+                    link = info.hyperlink, equipLoc = d.equipLoc, minLevel = d.minLevel,
                     category = Catalog.CategoryOf({ class = d.class, subclass = d.subclass,
                         quality = info.quality or d.quality }),
                     recipe = Catalog.IsRecipe(d),

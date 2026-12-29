@@ -26,6 +26,7 @@ MaterialSkill.lua
 Catalog.lua
 ForeverRecipeSources.lua
 Recipes.lua
+Gear.lua
 Router.lua
 Host.lua
 Sender.lua

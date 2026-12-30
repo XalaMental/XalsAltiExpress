@@ -394,7 +394,7 @@ function Panel:RedrawSend()
         text = "Nothing to send"
     else
         text = "Send to " .. (shown.c and (Db().mode ~= "one" and Store:FullName(shown.c) or shown.c.name) or "?")
-        if gold > 0 then text = text .. " + gold" end
+        if gold > 0 or shown.spare then text = text .. " + gold" end
     end
     panel.send:SetText(text)
     if can then panel.send:Enable() else panel.send:Disable() end
@@ -413,6 +413,21 @@ local function Plan()
         if key then
             local c = Store:GetChar(key)
             letters[1] = { key = key, c = c, address = Store:MailAddress(c), items = {} }
+        end
+    end
+    -- Bank mode: the gold above the amount you keep goes with the first letter (or a letter of its
+    -- own). A number typed in the Gold boxes is used instead. Postage for every letter stays behind.
+    local db = Db()
+    if db.mode == "bank" and db.keepGoldOn and gold == 0 and db.bank and Store:CanMail(db.bank) then
+        local items = 0
+        for _, l in ipairs(letters) do items = items + #l.items end
+        local spare = GetMoney() - (db.keepGold or 0) * 10000 - math.max(1, items) * 30
+        if spare > 0 then
+            if not letters[1] then
+                local c = Store:GetChar(db.bank)
+                letters[1] = { key = db.bank, c = c, address = Store:MailAddress(c), items = {} }
+            end
+            letters[1].spare = spare
         end
     end
     if index > #letters then index = math.max(1, #letters) end
@@ -536,6 +551,9 @@ function Panel:Redraw()
             if g.reason and g.reason:find("^unconfirmed") then lines[#lines + 1] = g.reason .. "." break end
         end
     end
+    if shown and shown.spare then
+        lines[#lines + 1] = "Spare gold: " .. MoneyText(shown.spare) .. " goes with this letter."
+    end
     local slotsH = 26 + 2 * SLOT + 8
     nl.info:ClearAllPoints()
     nl.info:SetPoint("TOPLEFT", nl, "TOPLEFT", PAD, -(slotsH + 8))
@@ -620,7 +638,7 @@ end
 function Panel:SendClick()
     local letter = letters[index]
     if not letter or Sender:Busy() then return end
-    letter.gold = gold > 0 and gold or nil
+    letter.gold = gold > 0 and gold or letter.spare
     -- The plan is worked out again at the moment of the click; Sender compares it with what was shown.
     Catalog.Dirty()
     local current = letter

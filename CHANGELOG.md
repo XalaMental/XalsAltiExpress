@@ -1,5 +1,13 @@
 # Xal's AltiExpress - Changelog
 
+## 1.2.5 - December 30, 2026
+
+Tired of mailing your spare gold by hand? Tell AltiExpress how much each character keeps and it sends the rest to your banker. Thank you for being part of the Xal family.
+
+### 🆕 New
+
+- **Spare gold to your bank:** in Bank mode, gold above the amount you keep goes to your bank character. It asks before it sends. Turn it on in the settings.
+
 ## 1.2.4 - December 29, 2026
 
 Got a nice piece of armor in your bags that one of your alts could use? AltiExpress now spots it and offers to send it to them. Thank you for being part of the Xal family.

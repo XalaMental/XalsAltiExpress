@@ -101,6 +101,12 @@ function Store.GetDB()
     if db.fullStacks == nil then db.fullStacks = false end
     if db.recipeRouting == nil then db.recipeRouting = true end
     if db.gearUpgrade == nil then db.gearUpgrade = true end
+    -- Spare gold to the bank: off until switched on. Gold is worth far more on Forever than on
+    -- Retail, so each starts at its own amount (the two games also save their settings apart).
+    if db.keepGold == nil then
+        local build = select(4, GetBuildInfo())
+        db.keepGold = (type(build) == "number" and build >= 16000 and build < 20000) and 10 or 1000
+    end
     if db.mailButton == nil then db.mailButton = true end
     if db.tooltipLine == nil then db.tooltipLine = true end
     return db

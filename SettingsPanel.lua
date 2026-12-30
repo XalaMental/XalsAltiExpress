@@ -405,6 +405,22 @@ local function BuildRouting(parent)
         .. "Their gear is noted when you log onto them. Armor and cloaks only.",
         function() return db.gearUpgrade ~= false end,
         function(on) db.gearUpgrade = on; Refresh() end)
+    CardToggle(opts, "Send spare gold to your bank",
+        "In Bank mode, the gold above the amount below goes to your bank character with the next letter. "
+        .. "It asks before it sends.",
+        function() return db.keepGoldOn == true end,
+        function(on) db.keepGoldOn = on; Refresh() end)
+    local keepLabel = Look.Text(opts, "Each character keeps this much gold", 13)
+    Place(opts, keepLabel, 10)
+    local keepBox = Look.EditBox(opts, 120, 28)
+    keepBox:SetNumeric(true)
+    keepBox:SetMaxLetters(7)
+    keepBox:SetText(tostring(db.keepGold or 0))
+    keepBox:SetScript("OnTextChanged", function(self, user)
+        local n = user and tonumber(self:GetText())
+        if n then db.keepGold = n; Refresh() end
+    end)
+    Place(opts, keepBox, 5)
 end
 
 -- ── "Does this crafter have a specialization yet?" ───────────────
@@ -622,7 +638,7 @@ local function BuildGeneral(parent)
 end
 
 -- ── Data ─────────────────────────────────────────────────────────
-local SETTING_KEYS = { "whatsNew", "fullStacks", "recipeRouting", "tooltipLine", "mode", "bankKeep", "expiryWarn", "expiryDays", "gearUpgrade" }
+local SETTING_KEYS = { "whatsNew", "fullStacks", "recipeRouting", "tooltipLine", "mode", "bankKeep", "expiryWarn", "expiryDays", "gearUpgrade", "keepGoldOn", "keepGold" }
 
 local function BuildData(parent)
     local db = GetDB()

@@ -84,6 +84,7 @@ for _, event in ipairs({
     "PLAYER_LEVEL_UP",
     "PLAYER_EQUIPMENT_CHANGED",
     "PLAYER_LOGOUT",
+    "PLAYER_MONEY",
     "TRADE_SKILL_SHOW",
     "TRADE_SKILL_LIST_UPDATE",
     "TRADE_SKILL_DATA_SOURCE_CHANGED",
@@ -106,6 +107,9 @@ frame:SetScript("OnEvent", function(_, event)
         return
     elseif event == "PLAYER_LOGOUT" then
         SaveThisCharacter()
+    elseif event == "PLAYER_MONEY" then
+        -- the spare gold in the preview follows what you are carrying
+        if addonTable.Host.atMailbox then Step("refreshing", addonTable.Panel.Refresh, addonTable.Panel) end
     elseif event == "MAIL_SHOW" then
         addonTable.Catalog.Dirty()
         addonTable.Host:OnMailShow()

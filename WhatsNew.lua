@@ -27,12 +27,11 @@ local Brand = addonTable.BrandStyle
 -- ── Update this block every release to match CHANGELOG.md ──────
 -- (no "version" field here on purpose - see note above)
 W.WHATS_NEW = {
-    date = "December 29, 2026",
-    intro = "Better gear finds the right alt.",
+    date = "December 30, 2026",
+    intro = "Spare gold goes to your banker.",
     sections = {
         { heading = "New", items = {
-            "In Auto, armor that beats what one of your characters is wearing is offered to them.",
-            "Log onto each character once so their gear is noted.",
+            "In Bank mode, gold above the amount you keep goes to your bank character. Turn it on in the settings.",
         } },
     },
 }

@@ -34,6 +34,8 @@ exactly what is in it. One click sends one letter.
   offered to them. Their gear is noted when you log onto them. Armor and cloaks only.
 - **Mail running out** - after you log in, chat tells you which characters have mail about to
   run out. It knows about a character's mail once you have opened their mailbox.
+- **Spare gold to your bank** - in Bank mode, gold above the amount you keep goes to your
+  bank character. It asks before it sends.
 - **Gold** - add gold to a letter for one of your own characters. It asks first.
 - **Where things go** - herbs, ore and stone (gems go with them), cloth, leather,
   enchanting (green gear goes with it) and cooking. Part stacks can stay behind.
